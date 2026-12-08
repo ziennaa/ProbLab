@@ -1,0 +1,13 @@
+# ProbLab
+Browser-only React/TypeScript/Vite research playground. npm install; npm run build; npm test; npx vite.
+## Method
+Packed Bloom bits, independent seeded 32-bit hashes, bitwise OR merge, separate exact oracle. Merge is associative, commutative and idempotent when parameters match. The standard theoretical error approximation is (1-exp(-kn/m))^k, with n distinct keys. Cuckoo uses 4-slot buckets, 8-bit fingerprints, XOR alternate address and transactional rollback after bounded failed relocation. Only known inserted keys can be deleted.
+## Experiments
+Seeded shared and server-specific keys determine overlap. The research collector receives each replica sequentially. Full sends packed bytes; delta sends indexes of newly set bits at a fixed byte width assuming receiver state known; growth sends owner-scoped shards with 8 bytes of modeled identity. Growth never resizes existing filters. Membership checks all shards. CSV/JSON exports individual trial records; UI shows arithmetic means and population standard deviation. Timings are measured browser CPU durations, not actual network latency.
+## Results and limitations
+Run experiments for hardware-specific results; no fabricated benchmark values. Fixed filters saturate as distinct keys accumulate; overlap reduces saturation. Growth can cost extra memory and has aggregate false positives from multiple shards. Delta may exceed full transmission; receiver knowledge, acknowledgments and metadata are excluded. Exact-set raw payload excludes JS allocation overhead; total heap is browser-dependent. Cuckoo uses fixed fingerprint width so target-FPR mode is not an exact equivalent-FPR calibration. Distributed growth is modeled at the research collector, not implemented as a full peer-to-peer protocol. Tests exercise core invariants and theoretical agreement.
+## Motivation
+CRDTs for Approximate Membership Queries (2025), Xiong, Gulcan and Özkan. This project implements standard Bloom OR synchronization and independent experimental comparisons, not the paper's full replicated Cuckoo Filter. Future work: acknowledged delta protocol, peer-to-peer shard gossip, adaptive fingerprint lengths, browser-independent memory profiling, real networks.
+
+## Artifact evaluation
+Open Overview and run the fixed saturation experiment with 0%, 50%, and 100% overlap. Export each CSV. Open Validation and run the nine implementation checks; JSON evidence is downloadable. The same checks run in npm test across three deterministic seeds. For manual convergence evaluation use the distributed playground and disconnect/reconnect a replica before synchronizing. Compare seeded outputs across repeated runs (CPU timing is not deterministic).

@@ -1,0 +1,5 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {Bloom,Cuckoo,delta,sync,theory,probe} from '../src/core.mjs';
+test('membership, idempotence, commutativity, convergence, delta equivalence',()=>{let a=new Bloom(8192,4),b=a.clone();for(let i=0;i<500;i++){a.add('a'+i);b.add('b'+i);assert(a.has('a'+i))}let x=a.clone(),y=b.clone();x.merge(b);y.merge(a);assert.deepEqual(x.bits,y.bits);x.merge(x);assert.deepEqual(x.bits,y.bits);let d=a.clone();sync(b,d,'delta');assert.deepEqual(d.bits,x.bits);for(let i=0;i<500;i++){assert(x.has('a'+i));assert(x.has('b'+i))}assert(Math.abs(probe(x,new Set(),20000)-theory(8192,4,1000))<.025);assert.throws(()=>a.merge(new Bloom(64,4)))});
+test('cuckoo rollback preserves inserted fingerprints',()=>{let c=new Cuckoo(64),accepted=[];for(let i=0;i<200;i++){if(c.add('item'+i))accepted.push('item'+i);for(let s of accepted)assert(c.has(s))}});
+import {validate} from '../src/validation.mjs';
+test('browser validation suite passes across seeds',()=>{for(let seed of [42,123,7])for(let r of validate(seed))assert(r.pass,r.name+': '+r.detail)});
